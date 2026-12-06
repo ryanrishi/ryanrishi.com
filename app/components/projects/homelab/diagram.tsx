@@ -34,7 +34,17 @@ const workloads: { label: string, items: [IconType, string][] }[] = [
   { label: 'Platform', items: [[SiFlux, 'Flux'], [FiBox, 'SOPS'], [FiBox, 'Longhorn'], [FiBox, 'system-upgrade'], [SiIntel, 'GPU plugin']] },
 ]
 
-const titleClass = 'fill-slate-900 text-[12.5px] font-medium dark:fill-slate-100'
+const description = [
+  'GitHub holds the configuration, and Cloudflare provides DNS and a tunnel. An offsite NAS holds backups.',
+  'Default VLAN, 192.168.0.0/24: laptops, phones, iPad.',
+  'IoT VLAN, 192.168.2.0/24: Hue, Sonos, smart lights.',
+  'Homelab VLAN, 192.168.4.0/24: an unmanaged TP-Link switch connects the Proxmox hosts and a Synology DS218+ NAS for media and backups.',
+  ...hosts.map(({ title, sub, vms }) => `${title}, ${sub}: ${vms.join(', ')}.`),
+  'k3s cluster, 3 servers and 5 agents, deployed by Flux from Git.',
+  ...workloads.map(({ label, items }) => `${label}: ${items.map(([, name]) => name).join(', ')}.`),
+].join(' ')
+
+const titleClass ='fill-slate-900 text-[12.5px] font-medium dark:fill-slate-100'
 const subClass = 'fill-slate-500 font-mono text-[10.5px] dark:fill-slate-400'
 const iconClass = 'text-slate-700 dark:text-slate-300'
 
@@ -133,11 +143,13 @@ export default function HomelabDiagram() {
           viewBox="0 0 760 836"
           role="img"
           aria-labelledby="homelab-diagram-title"
+          aria-describedby="homelab-diagram-desc"
           className="h-auto w-full min-w-[680px]"
         >
           <title id="homelab-diagram-title">
             Network diagram: the internet connects through a Verizon Fios gateway to a UniFi Dream Machine, which serves default, IoT, and homelab VLANs. The homelab VLAN holds a three-node Proxmox cluster and a Synology NAS, and the Proxmox VMs form a k3s cluster.
           </title>
+          <desc id="homelab-diagram-desc">{description}</desc>
 
           <Line d="M232 30 H300" dashed />
           <Line d="M460 38 H544" dashed />
