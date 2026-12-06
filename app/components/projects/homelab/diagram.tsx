@@ -151,7 +151,7 @@ export default function HomelabDiagram() {
           <Node x={16} y={16} w={216} Icon={SiGithub} title="ryanrishi/homelab" sub="Terraform · Ansible · Flux" />
           <Node x={300} y={16} w={160} Icon={FiGlobe} title="Internet" />
           <Node x={544} y={16} w={200} Icon={SiCloudflare} title="Cloudflare" sub="DNS · Tunnel" />
-          <Node x={16} y={92} w={200} Icon={FiHardDrive} title="Offsite NAS" sub="vacation home · backups" />
+          <Node x={16} y={92} w={200} Icon={FiHardDrive} title="Offsite NAS" sub="backups" />
           <Node x={300} y={92} w={160} Icon={SiVerizon} title="Verizon Fios" sub="gateway · NAT" />
           <Node x={280} y={168} w={200} h={52} Icon={SiUbiquiti} title="UniFi Dream Machine" sub="firewall · VLANs" accent />
 
