@@ -15,6 +15,10 @@ export interface Project {
     width: number
     height: number
   }
+  video?: {
+    light: { src: string, poster: string }
+    dark: { src: string, poster: string }
+  }
 }
 
 export async function getAllProjects(): Promise<Project[]> {
