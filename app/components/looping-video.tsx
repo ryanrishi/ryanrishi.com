@@ -1,3 +1,8 @@
+'use client'
+
+import { useTheme } from 'next-themes'
+import { useSyncExternalStore } from 'react'
+
 interface Source {
   src: string
   poster: string
@@ -10,23 +15,35 @@ interface LoopingVideoProps {
   className?: string
 }
 
-export default function LoopingVideo({ light, dark, title, className = '' }: LoopingVideoProps) {
-  return (
-    <>
-      <Video {...light} title={title} className={`${className} dark:hidden`} />
-      <Video {...dark} title={title} className={`${className} hidden dark:block`} />
-    </>
-  )
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const mediaQuery = window.matchMedia(reducedMotionQuery)
+  mediaQuery.addEventListener('change', onChange)
+  return () => mediaQuery.removeEventListener('change', onChange)
 }
 
-function Video({ src, poster, title, className }: Source & { title: string, className: string }) {
+const subscribeToNothing = () => () => {}
+
+export default function LoopingVideo({ light, dark, title, className = '' }: LoopingVideoProps) {
+  const { resolvedTheme } = useTheme()
+  const mounted = useSyncExternalStore(subscribeToNothing, () => true, () => false)
+  const reducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(reducedMotionQuery).matches,
+    () => false,
+  )
+
+  const source = mounted ? (resolvedTheme === 'dark' ? dark : light) : undefined
+
   return (
     <video
+      key={source?.src}
       className={className}
-      src={src}
-      poster={poster}
+      src={source?.src}
+      poster={source?.poster}
       title={title}
-      autoPlay
+      autoPlay={!reducedMotion}
       loop
       muted
       playsInline
