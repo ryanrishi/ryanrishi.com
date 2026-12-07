@@ -18,7 +18,8 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     HomelabDiagram: dynamic(() => import('@/components/projects/homelab/diagram')),
     Image: dynamic(() => import('next/image')),
     Logo: dynamic(() => import('@/components/logo')),
-    LoudnessWars: dynamic(() => import('@/components/projects/loudness-wars')),
+    LoopingVideo: dynamic(() => import('@/components/looping-video')),
+    LoudnessWars:dynamic(() => import('@/components/projects/loudness-wars')),
     VideoContainer: dynamic(() => import('@/components/video-container')),
     WorkflowDiagram: dynamic(() => import('@/components/projects/terraform-provider-glinet/workflow-diagram')),
 

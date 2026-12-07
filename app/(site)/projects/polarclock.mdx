@@ -1,0 +1,54 @@
+---
+name: PolarClock
+description: A macOS screen saver that shows the time as six concentric rings.
+image:
+  src: /img/projects/polarclock/polarclock-dark.png
+  alt: PolarClock screen saver
+  width: 1280
+  height: 832
+video:
+  light:
+    src: /img/projects/polarclock/polarclock-square-light.mp4
+    poster: /img/projects/polarclock/polarclock-square-light.png
+  dark:
+    src: /img/projects/polarclock/polarclock-square-dark.mp4
+    poster: /img/projects/polarclock/polarclock-square-dark.png
+date: "2026-01-19"
+tags:
+  - macos
+---
+
+A macOS screen saver that shows the time as a polar clock, inspired by [pixelbreaker's Polar Clock](https://www.pixelbreaker.com/polarclock). Source code is at [ryanrishi/PolarClock](https://github.com/ryanrishi/PolarClock).
+
+<LoopingVideo
+  className="rounded-lg"
+  light={{ src: '/img/projects/polarclock/polarclock-light.mp4', poster: '/img/projects/polarclock/polarclock-light.png' }}
+  dark={{ src: '/img/projects/polarclock/polarclock-dark.mp4', poster: '/img/projects/polarclock/polarclock-dark.png' }}
+  title="PolarClock screen saver"
+/>
+
+## Features
+
+- Six concentric rings for the month, day, weekday, hour, minute, and second
+- Smooth 60 fps animation
+- Arcs snap back when they complete a full rotation
+- Dark and light backgrounds that follow the system appearance
+- A layout that fits MacBooks with a notch
+
+## Installation
+
+PolarClock requires macOS 15.5 or later.
+
+### Homebrew
+
+```bash
+brew tap ryanrishi/tap
+brew trust --cask ryanrishi/tap/polarclock
+brew install --cask ryanrishi/tap/polarclock
+```
+
+### Manual
+
+1. Download the latest `.saver` file from [Releases](https://github.com/ryanrishi/PolarClock/releases).
+2. Double-click the file to install it, or copy it to `~/Library/Screen Savers/`.
+3. Open System Settings → Screen Saver and select PolarClock.
