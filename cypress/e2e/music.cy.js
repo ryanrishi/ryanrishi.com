@@ -1,6 +1,6 @@
 describe('Music', () => {
   beforeEach(() => {
-    cy.visit('http://localhost:3000/music')
+    cy.visit('/music')
     cy.waitForLogoAnimations()
   })
 
@@ -25,7 +25,59 @@ describe('Music', () => {
     cy.get('h1').contains('Percussion Covers').scrollIntoView()
   })
 
+  it('Lightbulb Ensemble', () => {
+    cy.get('h1').contains('Lightbulb Ensemble').scrollIntoView()
+  })
+
+  it('Drumline', () => {
+    cy.get('h1').contains('Drumline').scrollIntoView()
+  })
+
   it('Recording', () => {
     cy.get('h1').contains('Recording').scrollIntoView()
+  })
+
+  describe('photo mosaic', () => {
+    const dialog = '[role="dialog"][aria-label="Playing marimba on a dark stage"]'
+
+    const openFirstPhoto = () => {
+      cy.get('figure button').first().scrollIntoView()
+      cy.get('figure button').first().click()
+      cy.get(dialog).should('be.visible')
+    }
+
+    it('enlarges a photo with its caption', () => {
+      openFirstPhoto()
+      cy.get(dialog).within(() => {
+        cy.get('img[alt="Playing marimba on a dark stage"]').should('be.visible')
+        cy.contains('p', 'Senior Recital').should('be.visible')
+      })
+      cy.get('html').should('have.css', 'overflow', 'hidden')
+    })
+
+    it('closes on Escape', () => {
+      openFirstPhoto()
+      cy.get('body').type('{esc}')
+      cy.get(dialog).should('not.exist')
+      cy.get('html').should('not.have.css', 'overflow', 'hidden')
+    })
+
+    it('closes on a click on the backdrop', () => {
+      openFirstPhoto()
+      cy.get(dialog).click('topLeft')
+      cy.get(dialog).should('not.exist')
+    })
+
+    it('closes on a click on the enlarged photo', () => {
+      openFirstPhoto()
+      cy.get(dialog).find('button').click()
+      cy.get(dialog).should('not.exist')
+    })
+
+    it('opens on tap on mobile', () => {
+      cy.viewport('iphone-x')
+      openFirstPhoto()
+      cy.get(dialog).contains('p', 'Senior Recital').should('be.visible')
+    })
   })
 })
