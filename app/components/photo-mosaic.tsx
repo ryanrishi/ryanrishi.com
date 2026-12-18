@@ -37,7 +37,7 @@ export default function PhotoMosaic({ photos }: { photos: Photo[] }) {
               />
             </button>
             <figcaption
-              className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pt-8 pb-2 font-mono text-xs text-white transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100 ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+              className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pt-8 pb-2 font-mono text-xs text-white transition-opacity duration-200 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
             >
               {caption}
             </figcaption>
