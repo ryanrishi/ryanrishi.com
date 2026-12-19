@@ -98,6 +98,23 @@ describe('Music', () => {
       cy.focused().find('img').should('have.attr', 'alt', 'Playing marimba on a dark stage')
     })
 
+    it('keeps the photo and a long caption on screen after rotating to landscape', () => {
+      const superBowl = '[role="dialog"][aria-label="Playing drum set on an outdoor stage at Santa Clara University"]'
+
+      cy.viewport(375, 812)
+      cy.get('img[alt="Playing drum set on an outdoor stage at Santa Clara University"]').scrollIntoView()
+      cy.get('img[alt="Playing drum set on an outdoor stage at Santa Clara University"]').click()
+      cy.get(superBowl).should('be.visible')
+      cy.viewport(812, 375)
+
+      cy.get(superBowl).find('button').should(($button) => {
+        expect($button[0].getBoundingClientRect().bottom).to.be.at.most(375)
+      })
+      cy.get(superBowl).contains('p', 'Super Bowl 50').should(($caption) => {
+        expect($caption[0].getBoundingClientRect().bottom).to.be.at.most(375)
+      })
+    })
+
     it('opens on tap on mobile', () => {
       cy.viewport('iphone-x')
       openFirstPhoto()

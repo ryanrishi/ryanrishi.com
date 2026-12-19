@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from 'framer-motion'
 import Image from 'next/image'
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 
 export type Photo = {
@@ -13,59 +13,86 @@ export type Photo = {
   caption: ReactNode
 }
 
-type Opened = {
-  photo: Photo
-  origin: DOMRect
+const MARGIN = 16
+const CAPTION_SPACE = 64
+
+function subscribeToResize(onResize: () => void) {
+  window.addEventListener('resize', onResize)
+  return () => window.removeEventListener('resize', onResize)
 }
 
 function enlargedWidth({ width, height }: Photo) {
-  return Math.min(window.innerWidth - 32, window.innerHeight * 0.8 * (width / height))
+  const maxHeight = Math.min(window.innerHeight * 0.8, window.innerHeight - 2 * MARGIN - CAPTION_SPACE)
+  return Math.min(window.innerWidth - 2 * MARGIN, maxHeight * (width / height))
 }
 
-function fromOrigin({ photo, origin }: Opened) {
+type Offset = { x: number, y: number, scale: number }
+
+type Opened = {
+  photo: Photo
+  from: Offset
+}
+
+function offsetFrom(photo: Photo, origin: DOMRect): Offset {
   return {
     x: origin.left + origin.width / 2 - window.innerWidth / 2,
-    y: origin.top + origin.height / 2 - window.innerHeight / 2,
+    y: origin.top + origin.height / 2 - (window.innerHeight - CAPTION_SPACE) / 2,
     scale: origin.width / enlargedWidth(photo),
   }
 }
 
 export default function PhotoMosaic({ photos }: { photos: Photo[] }) {
   const [opened, setOpened] = useState<Opened | null>(null)
+  const [exitTo, setExitTo] = useState<Offset | null>(null)
   const [hiddenSrc, setHiddenSrc] = useState<string | null>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const triggers = useRef(new Map<string, HTMLButtonElement>())
   const focusAfterClose = useRef<string | null>(null)
-  const isClient = useSyncExternalStore(() => () => {}, () => true, () => false)
+  const viewport = useSyncExternalStore(subscribeToResize, () => `${window.innerWidth}x${window.innerHeight}`, () => null)
+
+  useEffect(() => {
+    if (!hiddenSrc) {
+      return
+    }
+
+    const background = [...document.body.children].filter(element => element !== dialogRef.current)
+
+    document.documentElement.style.overflow = 'hidden'
+    background.forEach(element => element.setAttribute('inert', ''))
+
+    return () => {
+      document.documentElement.style.overflow = ''
+      background.forEach(element => element.removeAttribute('inert'))
+    }
+  }, [hiddenSrc])
+
+  const open = (photo: Photo, trigger: HTMLButtonElement) => {
+    setHiddenSrc(photo.src)
+    setOpened({ photo, from: offsetFrom(photo, trigger.getBoundingClientRect()) })
+  }
+
+  const close = useCallback(() => {
+    const trigger = opened && triggers.current.get(opened.photo.src)
+    if (opened && trigger) {
+      setExitTo(offsetFrom(opened.photo, trigger.getBoundingClientRect()))
+    }
+    setOpened(null)
+  }, [opened])
 
   useEffect(() => {
     if (!opened) {
       return
     }
 
-    const close = (event: KeyboardEvent) => {
+    const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setOpened(null)
+        close()
       }
     }
 
-    const background = [...document.body.children].filter(element => element !== dialogRef.current)
-
-    document.addEventListener('keydown', close)
-    document.documentElement.style.overflow = 'hidden'
-    background.forEach(element => element.setAttribute('inert', ''))
-
-    return () => {
-      document.removeEventListener('keydown', close)
-      document.documentElement.style.overflow = ''
-      background.forEach(element => element.removeAttribute('inert'))
-    }
-  }, [opened])
-
-  const open = (photo: Photo, trigger: HTMLButtonElement) => {
-    setHiddenSrc(photo.src)
-    setOpened({ photo, origin: trigger.getBoundingClientRect() })
-  }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [opened, close])
 
   useEffect(() => {
     if (hiddenSrc === null && focusAfterClose.current) {
@@ -114,8 +141,8 @@ export default function PhotoMosaic({ photos }: { photos: Photo[] }) {
         })}
       </div>
 
-      {isClient && createPortal(
-        <AnimatePresence onExitComplete={restoreTrigger}>
+      {viewport && createPortal(
+        <AnimatePresence custom={exitTo} onExitComplete={restoreTrigger}>
           {opened && (
             <motion.div
               ref={dialogRef}
@@ -127,21 +154,22 @@ export default function PhotoMosaic({ photos }: { photos: Photo[] }) {
             >
               <motion.div
                 className="absolute inset-0 cursor-zoom-out bg-black/85"
-                onClick={() => setOpened(null)}
+                onClick={close}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               />
-              <div className="relative" style={{ width: enlargedWidth(opened.photo) }}>
+              <div className="relative" style={{ width: enlargedWidth(opened.photo), marginBottom: CAPTION_SPACE }}>
                 <motion.button
                   type="button"
-                  onClick={() => setOpened(null)}
+                  onClick={close}
                   aria-label="Close"
                   autoFocus
                   className="block w-full cursor-zoom-out overflow-hidden rounded"
-                  initial={fromOrigin(opened)}
+                  initial={opened.from}
                   animate={{ x: 0, y: 0, scale: 1 }}
-                  exit={fromOrigin(opened)}
+                  variants={{ exit: (to: Offset | null) => to ?? opened.from }}
+                  exit="exit"
                   transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
                 >
                   <Image
