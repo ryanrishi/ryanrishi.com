@@ -52,6 +52,15 @@ describe('Music', () => {
         cy.get('img[alt="Playing marimba on a dark stage"]').should('be.visible')
         cy.contains('p', 'Senior Recital').should('be.visible')
       })
+      cy.get(dialog).find('button').then(($button) => {
+        const { top, bottom, left, right } = $button[0].getBoundingClientRect()
+        cy.window().then((win) => {
+          expect(top).to.be.at.least(0)
+          expect(left).to.be.at.least(0)
+          expect(bottom).to.be.at.most(win.innerHeight)
+          expect(right).to.be.at.most(win.innerWidth)
+        })
+      })
       cy.get('html').should('have.css', 'overflow', 'hidden')
     })
 
@@ -72,6 +81,21 @@ describe('Music', () => {
       openFirstPhoto()
       cy.get(dialog).find('button').click()
       cy.get(dialog).should('not.exist')
+    })
+
+    it('makes the page behind it inert', () => {
+      openFirstPhoto()
+      cy.get('header').closest('body > *').should('have.attr', 'inert')
+      cy.get(dialog).should('not.have.attr', 'inert')
+      cy.get('body').type('{esc}')
+      cy.get('header').closest('body > *').should('not.have.attr', 'inert')
+    })
+
+    it('returns focus to the photo after it closes', () => {
+      openFirstPhoto()
+      cy.get('body').type('{esc}')
+      cy.get(dialog).should('not.exist')
+      cy.focused().find('img').should('have.attr', 'alt', 'Playing marimba on a dark stage')
     })
 
     it('opens on tap on mobile', () => {
