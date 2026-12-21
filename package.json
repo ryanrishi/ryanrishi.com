@@ -23,7 +23,7 @@
     "d3": "^7.9.2",
     "d3-transition": "^3.0.2",
     "eslint-config-next": "^16.3.6",
-    "framer-motion": "15.0.2",
+    "framer-motion": "15.0.3",
     "geist": "^1.7.2",
     "gray-matter": "^4.0.3",
     "hamburger-react": "^2.5.2",
